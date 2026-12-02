@@ -1,0 +1,81 @@
+{
+  "project": "Bonsai Archimedes (G1707)",
+  "artDirection": "Botanical Pastel Luxury — Warm Ivory, Sage, Deep Moss, Terracotta, Soft Peach, Muted Lavender, Butter Yellow, Warm Charcoal outlines",
+  "palette": {
+    "ivory": "#FFF8ED",
+    "sage": "#A8B99A",
+    "moss": "#526B4A",
+    "peach": "#F5B99C",
+    "terracotta": "#C97959",
+    "lavender": "#C9B8D8",
+    "butter": "#F3D88A",
+    "charcoal": "#393A32",
+    "white": "#FFFFFF"
+  },
+  "assets": [
+    {
+      "id": "bonsai-emblem",
+      "file": "assets/icons/bonsai-emblem.svg",
+      "category": "icons",
+      "size": "128x128",
+      "purpose": "Game logo emblem for Intro screen, Main Menu, and favicon",
+      "source": "Original SVG authored for Bonsai Archimedes",
+      "license": "Project Original"
+    },
+    {
+      "id": "bonsai-hero",
+      "file": "assets/sprites/bonsai-hero.svg",
+      "category": "sprites",
+      "size": "240x240",
+      "purpose": "Hero miniature Japanese bonsai tree with lavender blossoms and terracotta tray",
+      "source": "Original SVG authored for Bonsai Archimedes",
+      "license": "Project Original"
+    },
+    {
+      "id": "screw-pump",
+      "file": "assets/sprites/screw-pump.svg",
+      "category": "sprites",
+      "size": "180x80",
+      "purpose": "Archimedes helical screw-pump illustration for tutorial & UI cards",
+      "source": "Original SVG authored for Bonsai Archimedes",
+      "license": "Project Original"
+    },
+    {
+      "id": "stone-cistern",
+      "file": "assets/sprites/stone-cistern.svg",
+      "category": "sprites",
+      "size": "140x120",
+      "purpose": "Receiving stone cistern illustration",
+      "source": "Original SVG authored for Bonsai Archimedes",
+      "license": "Project Original"
+    },
+    {
+      "id": "garden-backdrop",
+      "file": "assets/backgrounds/garden-backdrop.svg",
+      "category": "backgrounds",
+      "size": "540x960",
+      "purpose": "9:16 portrait serene botanical terrace background",
+      "source": "Original SVG authored for Bonsai Archimedes",
+      "license": "Project Original"
+    },
+    {
+      "id": "blossom-petal",
+      "file": "assets/animations/blossom-petal.svg",
+      "category": "animations",
+      "size": "32x32",
+      "purpose": "Floating lavender/peach petal sprite",
+      "source": "Original SVG authored for Bonsai Archimedes",
+      "license": "Project Original"
+    },
+    {
+      "id": "terrace-preview",
+      "file": "assets/images/terrace-preview.svg",
+      "category": "images",
+      "size": "320x180",
+      "purpose": "How-to-Play diagram illustrating pump -> bumper rebound -> cistern rule",
+      "source": "Original SVG authored for Bonsai Archimedes",
+      "license": "Project Original"
+    }
+  ],
+  "notes": "Blender 3D was not installed in the build environment; all vector sprite, icon, background, and diagram assets were authored as crisp resolution-independent SVGs paired with DPR-aware HTML5 Canvas rendering."
+}

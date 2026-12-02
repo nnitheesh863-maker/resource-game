@@ -1,0 +1,162 @@
+import { COLORS } from '../config/colors.js';
+import { GAME_CONFIG } from '../config/gameConfig.js';
+
+/**
+ * Object-pooled particle emitter for splashes, cistern blooms, and pruned leaves.
+ */
+export class ParticleSystem {
+  constructor() {
+    this.active = [];
+    this.pool = [];
+    this.reducedMotion = false;
+  }
+
+  setReducedMotion(enabled) {
+    this.reducedMotion = Boolean(enabled);
+  }
+
+  clear() {
+    while (this.active.length > 0) {
+      this.pool.push(this.active.pop());
+    }
+  }
+
+  _spawn(cfg) {
+    if (this.active.length >= GAME_CONFIG.MAX_PARTICLES) return;
+    const p = this.pool.pop() || {};
+    p.x = cfg.x;
+    p.y = cfg.y;
+    p.vx = cfg.vx;
+    p.vy = cfg.vy;
+    p.life = 0;
+    p.maxLife = cfg.maxLife;
+    p.size = cfg.size;
+    p.color = cfg.color;
+    p.gravity = cfg.gravity ?? 260;
+    p.kind = cfg.kind ?? 'circle';
+    p.angle = cfg.angle ?? 0;
+    p.spin = cfg.spin ?? 0;
+    this.active.push(p);
+  }
+
+  emitSplash(x, y, count = 5) {
+    const n = this.reducedMotion ? Math.min(2, count) : count;
+    for (let i = 0; i < n; i++) {
+      const a = -Math.PI * (0.15 + Math.random() * 0.7);
+      const sp = 55 + Math.random() * 95;
+      this._spawn({
+        x,
+        y,
+        vx: Math.cos(a) * sp,
+        vy: Math.sin(a) * sp,
+        maxLife: 0.35 + Math.random() * 0.2,
+        size: 2.2 + Math.random() * 2,
+        color: i % 2 === 0 ? COLORS.waterLight : COLORS.waterCore,
+        gravity: 340,
+        kind: 'circle'
+      });
+    }
+  }
+
+  emitCollect(x, y, count = 6) {
+    const n = this.reducedMotion ? 2 : count;
+    for (let i = 0; i < n; i++) {
+      const a = -Math.PI * Math.random();
+      const sp = 40 + Math.random() * 80;
+      this._spawn({
+        x,
+        y,
+        vx: Math.cos(a) * sp,
+        vy: Math.sin(a) * sp - 15,
+        maxLife: 0.55 + Math.random() * 0.25,
+        size: 3 + Math.random() * 2.5,
+        color: i % 3 === 0 ? COLORS.butter : i % 2 === 0 ? COLORS.waterLight : COLORS.peach,
+        gravity: 90,
+        kind: 'spark'
+      });
+    }
+  }
+
+  emitLeaves(x, y, count = 10) {
+    const n = this.reducedMotion ? 3 : count;
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const sp = 35 + Math.random() * 95;
+      this._spawn({
+        x,
+        y,
+        vx: Math.cos(a) * sp,
+        vy: Math.sin(a) * sp - 40,
+        maxLife: 0.7 + Math.random() * 0.45,
+        size: 4.5 + Math.random() * 2.5,
+        color: i % 3 === 0 ? COLORS.lavender : i % 2 === 0 ? COLORS.sage : COLORS.moss,
+        gravity: 120,
+        kind: 'leaf',
+        angle: Math.random() * Math.PI * 2,
+        spin: (Math.random() - 0.5) * 6
+      });
+    }
+  }
+
+  emitCelebration(x, y) {
+    if (this.reducedMotion) {
+      this.emitCollect(x, y, 4);
+      return;
+    }
+    const palette = [COLORS.butter, COLORS.peach, COLORS.lavender, COLORS.waterLight];
+    for (let i = 0; i < 16; i++) {
+      const a = -Math.PI * (0.1 + Math.random() * 0.8);
+      const sp = 75 + Math.random() * 135;
+      this._spawn({
+        x,
+        y,
+        vx: Math.cos(a) * sp,
+        vy: Math.sin(a) * sp - 30,
+        maxLife: 0.9 + Math.random() * 0.5,
+        size: 4.5 + Math.random() * 3,
+        color: palette[i % palette.length],
+        gravity: 135,
+        kind: 'leaf',
+        angle: Math.random() * Math.PI * 2,
+        spin: (Math.random() - 0.5) * 8
+      });
+    }
+  }
+
+  update(dt) {
+    for (let i = this.active.length - 1; i >= 0; i--) {
+      const p = this.active[i];
+      p.life += dt;
+      if (p.life >= p.maxLife) {
+        this.pool.push(p);
+        this.active.splice(i, 1);
+        continue;
+      }
+      p.vy += p.gravity * dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.angle += p.spin * dt;
+    }
+  }
+
+  render(ctx) {
+    for (const p of this.active) {
+      const alpha = Math.max(0, 1 - p.life / p.maxLife);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = p.color;
+      if (p.kind === 'leaf') {
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.angle);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, p.size, p.size * 0.52, 0, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size * (0.5 + 0.5 * alpha), 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+  }
+}

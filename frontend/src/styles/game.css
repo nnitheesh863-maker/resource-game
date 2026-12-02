@@ -1,0 +1,245 @@
+.intro-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: 100%;
+  gap: 16px;
+  padding: 12px 0;
+}
+
+.intro-title {
+  font-size: clamp(2.1rem, 7vw, 3rem);
+  line-height: 1.05;
+}
+
+.intro-subtitle {
+  max-width: 34ch;
+  color: var(--color-charcoal-soft);
+  font-size: 0.96rem;
+}
+
+.menu-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+
+.menu-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+/* Gameplay Screen Shell */
+#screen-gameplay {
+  padding: 0;
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  height: 100dvh;
+}
+
+.hud-bar {
+  padding: calc(8px + env(safe-area-inset-top)) 10px 8px;
+  background: rgba(255, 248, 237, 0.94);
+  border-bottom: 2px solid var(--color-charcoal);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  z-index: 10;
+}
+
+.hud-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hud-level-tag {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1.1;
+}
+
+.hud-metrics {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.metric-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--color-white);
+  border: 1.5px solid var(--color-charcoal);
+  border-radius: 999px;
+  padding: 4px 9px;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.energy-track {
+  width: 44px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--color-ivory-soft);
+  border: 1px solid var(--color-charcoal);
+  overflow: hidden;
+}
+
+.energy-fill {
+  height: 100%;
+  background: var(--color-moss);
+  width: 100%;
+  transition: width 150ms linear;
+}
+
+.canvas-stage-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  background: radial-gradient(circle at 50% 45%, rgba(168, 185, 154, 0.16), transparent 72%);
+}
+
+.canvas-frame {
+  position: relative;
+  height: 100%;
+  max-height: 100%;
+  aspect-ratio: 9 / 16;
+  max-width: 100%;
+  border-radius: 18px;
+  border: 2.5px solid var(--color-charcoal);
+  overflow: hidden;
+  box-shadow: var(--shadow-soft);
+  background: var(--color-ivory);
+}
+
+#game-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+
+.tutorial-chip {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  right: 8px;
+  background: rgba(255, 248, 237, 0.93);
+  border: 1.5px solid var(--color-charcoal);
+  border-radius: 12px;
+  padding: 6px 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-align: center;
+  pointer-events: none;
+}
+
+.controls-dock {
+  background: rgba(255, 248, 237, 0.96);
+  border-top: 2px solid var(--color-charcoal);
+  padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  z-index: 10;
+}
+
+.dock-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.dock-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dock-selection-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--color-charcoal);
+  padding: 2px 6px;
+  background: var(--color-ivory-soft);
+  border-radius: 8px;
+  border: 1px solid rgba(57, 58, 50, 0.25);
+}
+
+.btn-compact {
+  min-height: 40px;
+  min-width: 40px;
+  padding: 6px 10px;
+  font-size: 0.82rem;
+}
+
+/* Level Cards Grid */
+.levels-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.level-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--color-white);
+  border: 2px solid var(--color-charcoal);
+  border-radius: var(--radius-md);
+  padding: 14px;
+}
+
+.level-card.is-locked {
+  opacity: 0.65;
+  background: var(--color-ivory-soft);
+}
+
+.level-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.stars-row {
+  display: inline-flex;
+  gap: 3px;
+  font-size: 1rem;
+  color: var(--color-terracotta);
+}
+
+.achievement-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+  gap: 8px;
+}
+
+.achievement-item {
+  border: 1.5px solid var(--color-charcoal);
+  border-radius: 12px;
+  padding: 8px 10px;
+  font-size: 0.78rem;
+  background: var(--color-ivory-soft);
+}
+
+.achievement-item.is-unlocked {
+  background: var(--color-butter);
+}
