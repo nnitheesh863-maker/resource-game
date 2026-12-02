@@ -4,7 +4,7 @@ import { BRANCH_STATE } from '../entities/BranchObstacle.js';
 import { degToRad } from '../physics/Reflection.js';
 
 /**
- * Multi-layered HTML5 Canvas renderer for the 540x960 Botanical Pastel Luxury diorama.
+ * Multi-layered 60 FPS HTML5 Canvas renderer for the 540x960 Botanical Pastel Luxury diorama.
  */
 export class Renderer {
   constructor(canvas, spriteManager = null) {
@@ -46,35 +46,41 @@ export class Renderer {
     const px = camera ? camera.smoothParallaxX : 0;
     const py = camera ? camera.smoothParallaxY : 0;
 
-    // LAYER 1: Warm ivory atmosphere, sunlight, distant hills, and parallax bonsai backdrop
-    this._drawBackground(ctx, px, py);
+    // LAYER 1: Warm ivory atmosphere, drifting sunbeams, distant pagoda hills, sun motes
+    this._drawBackground(ctx, px, py, animations);
+    if (animations) {
+      animations.renderSunMotes(ctx);
+    }
 
     ctx.save();
     ctx.translate(shake.x, shake.y);
 
-    // Background decorations (bonsai silhouettes, bridges, lanterns)
+    // Background garden props (bonsai trees, lanterns, wooden bridges)
     this._drawDecorations(ctx, state.decorations, animations, px, py);
 
-    // LAYER 2: Stone terraces, reservoirs, and cisterns
-    this._drawTerraces(ctx, state.terraces);
+    // LAYER 2: Stone terraces with pebbles & grass tufts, reservoirs, and blooming cisterns
+    this._drawTerraces(ctx, state.terraces, animations);
     this._drawReservoirs(ctx, state.reservoirs);
-    this._drawCisterns(ctx, state.cisterns);
+    this._drawCisterns(ctx, state.cisterns, animations);
 
-    // LAYER 3: Mechanical objects & branch obstacles
+    // LAYER 3: Mechanical bumpers, animated branches, and Archimedes screw-pumps
     this._drawBumpers(ctx, state.bumpers);
     this._drawBranches(ctx, state.branches, animations);
-    this._drawPumps(ctx, state.pumps, state);
+    this._drawPumps(ctx, state.pumps, state, animations);
 
-    // LAYER 4: Water parcels & particles
+    // LAYER 4: Velocity-stretched water droplets, expanding ripples, and particles
     this._drawParcels(ctx, state.parcels);
+    if (animations) {
+      animations.renderRipples(ctx);
+    }
     if (particles) {
       particles.render(ctx);
     }
 
-    // Selection gizmo & rotation ring on top for clear mobile touch feedback
+    // Selection gizmo & rotation ring
     this._drawSelectionGizmo(ctx, state.getSelectedEntity());
 
-    // LAYER 5: Ambient drifting blossoms & soft botanical frame
+    // LAYER 5: Ambient drifting blossoms
     if (animations) {
       animations.renderAmbientLeaves(ctx);
     }
@@ -83,7 +89,7 @@ export class Renderer {
     ctx.restore();
   }
 
-  _drawBackground(ctx, px, py) {
+  _drawBackground(ctx, px, py, animations) {
     const grad = ctx.createLinearGradient(0, 0, 0, this.worldHeight);
     grad.addColorStop(0, COLORS.ivory);
     grad.addColorStop(0.55, '#FAF3E6');
@@ -91,32 +97,66 @@ export class Renderer {
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, this.worldWidth, this.worldHeight);
 
-    // Top-left warm morning sunlight halo
-    const sunGrad = ctx.createRadialGradient(85 + px * 0.3, 90 + py * 0.3, 18, 85, 90, 250);
-    sunGrad.addColorStop(0, 'rgba(243, 216, 138, 0.42)');
-    sunGrad.addColorStop(0.6, 'rgba(245, 185, 156, 0.14)');
+    // Breathing volumetric sunbeams from top-left morning sun
+    const beamAlpha = 0.08 + (animations ? animations.getPulse(0.9, 0.2) * 0.06 : 0.03);
+    ctx.save();
+    ctx.fillStyle = `rgba(243, 216, 138, ${beamAlpha.toFixed(3)})`;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(260, 0);
+    ctx.lineTo(440, 620);
+    ctx.lineTo(140, 620);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(0, 40);
+    ctx.lineTo(140, 0);
+    ctx.lineTo(270, 520);
+    ctx.lineTo(20, 520);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    const sunGrad = ctx.createRadialGradient(85 + px * 0.3, 90 + py * 0.3, 18, 85, 90, 260);
+    sunGrad.addColorStop(0, 'rgba(243, 216, 138, 0.48)');
+    sunGrad.addColorStop(0.58, 'rgba(245, 185, 156, 0.16)');
     sunGrad.addColorStop(1, 'rgba(255, 248, 237, 0)');
     ctx.fillStyle = sunGrad;
     ctx.fillRect(0, 0, this.worldWidth, this.worldHeight);
 
-    // Distant serene sage hills (subtle parallax)
+    // Distant serene sage hills & subtle miniature garden pavilion silhouette (parallax)
     ctx.save();
     ctx.translate(px * 0.4, py * 0.3);
-    ctx.fillStyle = 'rgba(168, 185, 154, 0.22)';
+
+    // Soft far hill
+    ctx.fillStyle = 'rgba(168, 185, 154, 0.20)';
     ctx.beginPath();
-    ctx.moveTo(-20, 740);
-    ctx.quadraticCurveTo(130, 650, 280, 725);
-    ctx.quadraticCurveTo(420, 785, 560, 690);
+    ctx.moveTo(-20, 725);
+    ctx.quadraticCurveTo(130, 635, 280, 710);
+    ctx.quadraticCurveTo(420, 775, 560, 675);
     ctx.lineTo(560, 980);
     ctx.lineTo(-20, 980);
     ctx.closePath();
     ctx.fill();
 
-    ctx.fillStyle = 'rgba(168, 185, 154, 0.32)';
+    // Miniature distant pagoda roof accent on right hill
+    ctx.fillStyle = 'rgba(82, 107, 74, 0.16)';
+    ctx.beginPath();
+    ctx.moveTo(418, 690);
+    ctx.quadraticCurveTo(452, 675, 486, 690);
+    ctx.lineTo(476, 698);
+    ctx.lineTo(428, 698);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillRect(438, 698, 28, 22);
+
+    // Closer moss ridge
+    ctx.fillStyle = 'rgba(168, 185, 154, 0.33)';
     ctx.beginPath();
     ctx.moveTo(-20, 825);
-    ctx.quadraticCurveTo(180, 770, 340, 825);
-    ctx.quadraticCurveTo(460, 860, 560, 800);
+    ctx.quadraticCurveTo(180, 768, 340, 824);
+    ctx.quadraticCurveTo(460, 860, 560, 798);
     ctx.lineTo(560, 980);
     ctx.lineTo(-20, 980);
     ctx.closePath();
@@ -134,7 +174,7 @@ export class Renderer {
       if (dec.type === 'bonsai') {
         this._drawBonsaiTree(ctx, dec, animations, px * 0.65, py * 0.5);
       } else if (dec.type === 'lantern') {
-        this._drawGardenLantern(ctx, dec.x, dec.y, dec.scale || 1);
+        this._drawGardenLantern(ctx, dec.x, dec.y, dec.scale || 1, animations);
       } else if (dec.type === 'bridge') {
         this._drawWoodenBridge(ctx, dec.x, dec.y, dec.width || 100);
       }
@@ -142,12 +182,17 @@ export class Renderer {
   }
 
   _drawBonsaiTree(ctx, dec, animations, ox, oy) {
-    const sway = animations ? animations.getSwayAngle(dec.x * 0.02, 0.03) : 0;
+    const sway = animations ? animations.getSwayAngle(dec.x * 0.02, 0.035) : 0;
     const scale = dec.scale || 1;
     ctx.save();
     ctx.translate(dec.x + ox, dec.y + oy);
     ctx.scale((dec.flip ? -1 : 1) * scale, scale);
-    ctx.rotate(sway);
+
+    // Ground shadow
+    ctx.fillStyle = 'rgba(57, 58, 50, 0.1)';
+    ctx.beginPath();
+    ctx.ellipse(0, 60, 38, 6, 0, 0, Math.PI * 2);
+    ctx.fill();
 
     // Ceramic bonsai tray pot
     ctx.fillStyle = COLORS.terracotta;
@@ -158,7 +203,12 @@ export class Renderer {
     ctx.fill();
     ctx.stroke();
 
-    // Winding trunk
+    ctx.fillStyle = COLORS.sage;
+    ctx.fillRect(-26, 39, 52, 5);
+
+    ctx.rotate(sway);
+
+    // Winding trunk & secondary fork
     ctx.strokeStyle = COLORS.woodDark;
     ctx.lineWidth = 10;
     ctx.beginPath();
@@ -166,32 +216,39 @@ export class Renderer {
     ctx.bezierCurveTo(-18, 18, 16, 4, 4, -22);
     ctx.stroke();
 
-    // Foliage pads (deep moss & sage with muted lavender flowers)
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.moveTo(-4, 8);
+    ctx.quadraticCurveTo(-18, -2, -24, -8);
+    ctx.stroke();
+
+    // Individually swaying foliage pads
     const pads = [
-      { x: -24, y: -8, rx: 28, ry: 15, c: COLORS.moss },
-      { x: 18, y: -22, rx: 32, ry: 17, c: COLORS.moss },
-      { x: -2, y: -36, rx: 26, ry: 14, c: COLORS.sage }
+      { x: -24, y: -8, rx: 28, ry: 15, c: COLORS.moss, seed: 0.4 },
+      { x: 18, y: -22, rx: 32, ry: 17, c: COLORS.moss, seed: 1.3 },
+      { x: -2, y: -36, rx: 26, ry: 14, c: COLORS.sage, seed: 2.2 }
     ];
     for (const pad of pads) {
+      const pSway = animations ? animations.getSwayAngle(pad.seed, 2.2) : 0;
       ctx.fillStyle = pad.c;
       ctx.strokeStyle = COLORS.charcoal;
       ctx.lineWidth = 1.6;
       ctx.beginPath();
-      ctx.ellipse(pad.x, pad.y, pad.rx, pad.ry, 0, 0, Math.PI * 2);
+      ctx.ellipse(pad.x + pSway, pad.y, pad.rx, pad.ry, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
     }
 
-    // Muted lavender blossoms
+    // Muted lavender & soft peach blossoms
     const blossoms = [
-      [-28, -12],
-      [-15, -4],
-      [14, -28],
-      [28, -18],
-      [0, -40]
+      [-28, -12, COLORS.lavender],
+      [-15, -4, COLORS.peach],
+      [14, -28, COLORS.lavender],
+      [28, -18, COLORS.lavender],
+      [0, -40, COLORS.butter]
     ];
-    for (const [bx, by] of blossoms) {
-      ctx.fillStyle = COLORS.lavender;
+    for (const [bx, by, bc] of blossoms) {
+      ctx.fillStyle = bc;
       ctx.beginPath();
       ctx.arc(bx, by, 4.2, 0, Math.PI * 2);
       ctx.fill();
@@ -200,10 +257,17 @@ export class Renderer {
     ctx.restore();
   }
 
-  _drawGardenLantern(ctx, x, y, scale) {
+  _drawGardenLantern(ctx, x, y, scale, animations) {
+    const glow = animations ? animations.getPulse(2.1, x * 0.1) : 0.5;
     ctx.save();
     ctx.translate(x, y);
     ctx.scale(scale, scale);
+
+    // Warm lantern ambient halo
+    ctx.fillStyle = `rgba(243, 216, 138, ${(0.18 + glow * 0.18).toFixed(3)})`;
+    ctx.beginPath();
+    ctx.arc(0, -11, 24, 0, Math.PI * 2);
+    ctx.fill();
 
     ctx.fillStyle = COLORS.stoneMid;
     ctx.strokeStyle = COLORS.charcoal;
@@ -222,8 +286,17 @@ export class Renderer {
     ctx.fill();
     ctx.stroke();
 
+    // Shoji lattice bar
+    ctx.strokeStyle = COLORS.charcoal;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(0, -20);
+    ctx.lineTo(0, -2);
+    ctx.stroke();
+
     // Curved stone roof
     ctx.fillStyle = COLORS.stoneDark;
+    ctx.lineWidth = 1.6;
     ctx.beginPath();
     ctx.moveTo(-18, -20);
     ctx.quadraticCurveTo(0, -35, 18, -20);
@@ -250,7 +323,6 @@ export class Renderer {
     ctx.fill();
     ctx.stroke();
 
-    // Handrail posts
     for (let i = -2; i <= 2; i++) {
       const px = (i / 2) * (width * 0.4);
       const arch = -6 * (1 - (i * i) / 5);
@@ -260,7 +332,7 @@ export class Renderer {
     ctx.restore();
   }
 
-  _drawTerraces(ctx, terraces) {
+  _drawTerraces(ctx, terraces, animations) {
     for (const t of terraces) {
       ctx.save();
       ctx.translate(t.x, t.y);
@@ -290,6 +362,19 @@ export class Renderer {
       ctx.roundRect(-hw + 2, -hh, t.width - 4, Math.min(10, t.height * 0.45), [7, 7, 3, 3]);
       ctx.fill();
 
+      // Subtle pebbles & swaying botanical grass tufts
+      const tuftSway = animations ? animations.getSwayAngle(t.x * 0.04, 2.4) : 0;
+      ctx.strokeStyle = COLORS.moss;
+      ctx.lineWidth = 1.6;
+      for (let gx = -hw + 16; gx <= hw - 16; gx += 38) {
+        ctx.beginPath();
+        ctx.moveTo(gx, -hh);
+        ctx.quadraticCurveTo(gx + tuftSway, -hh - 6, gx + tuftSway * 1.4 - 2, -hh - 9);
+        ctx.moveTo(gx + 3, -hh);
+        ctx.quadraticCurveTo(gx + 3 + tuftSway, -hh - 5, gx + 4 + tuftSway * 1.3, -hh - 8);
+        ctx.stroke();
+      }
+
       ctx.restore();
     }
   }
@@ -316,7 +401,7 @@ export class Renderer {
       ctx.roundRect(-hw + 6, -hh + 6, r.width - 12, r.height - 12, 8);
       ctx.fill();
 
-      // Water volume inside reservoir
+      // Shimmering water volume inside reservoir
       const fillH = Math.max(4, (r.height - 14) * r.fillRatio);
       if (r.currentWater > 0) {
         ctx.save();
@@ -325,10 +410,13 @@ export class Renderer {
         ctx.clip();
 
         const waterTop = hh - 6 - fillH;
-        ctx.fillStyle = COLORS.waterCore;
+        const wGrad = ctx.createLinearGradient(0, waterTop, 0, hh);
+        wGrad.addColorStop(0, COLORS.waterCore);
+        wGrad.addColorStop(1, COLORS.waterDeep);
+        ctx.fillStyle = wGrad;
         ctx.beginPath();
         ctx.moveTo(-hw + 6, hh);
-        for (let x = -hw + 6; x <= hw - 6; x += 10) {
+        for (let x = -hw + 6; x <= hw - 6; x += 8) {
           const wave = Math.sin(r.ripplePhase + x * 0.08) * 2.2;
           ctx.lineTo(x, waterTop + wave);
         }
@@ -340,16 +428,23 @@ export class Renderer {
         ctx.strokeStyle = COLORS.waterLight;
         ctx.lineWidth = 2;
         ctx.beginPath();
-        for (let x = -hw + 8; x <= hw - 8; x += 10) {
+        for (let x = -hw + 8; x <= hw - 8; x += 8) {
           const wave = Math.sin(r.ripplePhase + x * 0.08) * 2.2;
           if (x === -hw + 8) ctx.moveTo(x, waterTop + wave);
           else ctx.lineTo(x, waterTop + wave);
         }
         ctx.stroke();
+
+        // Floating miniature lily pad
+        const lilyBob = Math.sin(r.ripplePhase * 0.9) * 1.6;
+        ctx.fillStyle = COLORS.sage;
+        ctx.beginPath();
+        ctx.ellipse(-hw * 0.25, waterTop + lilyBob + 2, 9, 3.5, 0, 0, Math.PI * 2);
+        ctx.fill();
         ctx.restore();
       }
 
-      // Count pill above/below reservoir
+      // Count pill
       ctx.fillStyle = COLORS.ivory;
       ctx.strokeStyle = COLORS.charcoal;
       ctx.lineWidth = 1.5;
@@ -359,7 +454,7 @@ export class Renderer {
       ctx.stroke();
 
       ctx.fillStyle = COLORS.charcoal;
-      ctx.font = '600 11px "Plus Jakarta Sans", system-ui, sans-serif';
+      ctx.font = '700 11px "Segoe UI", system-ui, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(`${r.currentWater}/${r.maxWater}`, 0, hh);
@@ -368,7 +463,7 @@ export class Renderer {
     }
   }
 
-  _drawCisterns(ctx, cisterns) {
+  _drawCisterns(ctx, cisterns, animations) {
     for (const c of cisterns) {
       ctx.save();
       ctx.translate(c.x, c.y);
@@ -377,9 +472,10 @@ export class Renderer {
 
       // Soft completion halo
       if (c.completed) {
-        ctx.fillStyle = COLORS.butterGlow;
+        const pulse = animations ? animations.getPulse(2.6, c.x * 0.03) : 0.5;
+        ctx.fillStyle = `rgba(243, 216, 138, ${(0.35 + pulse * 0.25).toFixed(3)})`;
         ctx.beginPath();
-        ctx.roundRect(-hw - 7, -hh - 7, c.width + 14, c.height + 14, 16);
+        ctx.roundRect(-hw - 8, -hh - 8, c.width + 16, c.height + 16, 17);
         ctx.fill();
       }
 
@@ -410,7 +506,7 @@ export class Renderer {
         ctx.fillStyle = c.completed ? COLORS.waterDeep : COLORS.waterCore;
         ctx.beginPath();
         ctx.moveTo(-hw + 6, hh);
-        for (let x = -hw + 6; x <= hw - 6; x += 8) {
+        for (let x = -hw + 6; x <= hw - 6; x += 7) {
           ctx.lineTo(x, topY + Math.sin(c.ripplePhase + x * 0.14) * amp);
         }
         ctx.lineTo(hw - 6, hh);
@@ -420,12 +516,32 @@ export class Renderer {
         ctx.strokeStyle = COLORS.white;
         ctx.lineWidth = 1.6;
         ctx.beginPath();
-        for (let x = -hw + 8; x <= hw - 8; x += 8) {
+        for (let x = -hw + 8; x <= hw - 8; x += 7) {
           const wy = topY + Math.sin(c.ripplePhase + x * 0.14) * amp;
           if (x === -hw + 8) ctx.moveTo(x, wy);
           else ctx.lineTo(x, wy);
         }
         ctx.stroke();
+
+        // Blooming lotus floating on cistern surface (petals open as fillRatio increases)
+        const bloom = c.fillRatio;
+        const lotusY = topY + Math.sin(c.ripplePhase) * amp - 1;
+        ctx.save();
+        ctx.translate(0, lotusY);
+        const spread = 0.25 + bloom * 0.65;
+        for (let i = -2; i <= 2; i++) {
+          ctx.save();
+          ctx.rotate(i * spread * 0.55);
+          ctx.fillStyle = i === 0 ? COLORS.butter : COLORS.lavender;
+          ctx.strokeStyle = COLORS.charcoal;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.ellipse(0, -5, 3.2, 5.5, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
+        ctx.restore();
       }
 
       // Target water threshold dashed marker
@@ -451,13 +567,13 @@ export class Renderer {
         ctx.fill();
         ctx.stroke();
         ctx.fillStyle = COLORS.charcoal;
-        ctx.font = '700 10px "Plus Jakarta Sans", system-ui, sans-serif';
+        ctx.font = '700 10px "Segoe UI", system-ui, sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText('BOUNCE FIRST!', 0, -hh - 16);
       }
 
-      // Lotus completion emblem or progress badge
+      // Progress badge
       ctx.fillStyle = c.completed ? COLORS.butter : COLORS.ivory;
       ctx.strokeStyle = COLORS.charcoal;
       ctx.lineWidth = 1.6;
@@ -467,7 +583,7 @@ export class Renderer {
       ctx.stroke();
 
       ctx.fillStyle = COLORS.charcoal;
-      ctx.font = '700 11px "Plus Jakarta Sans", system-ui, sans-serif';
+      ctx.font = '700 11px "Segoe UI", system-ui, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(`${c.currentWater}/${c.requiredWater}`, 0, hh);
@@ -481,10 +597,14 @@ export class Renderer {
       ctx.save();
       ctx.translate(b.x, b.y);
       ctx.rotate(degToRad(b.angle));
+
+      // Subtle mechanical spring recoil along normal when hit
+      const recoil = b.flashTimer > 0 ? Math.sin((b.flashTimer / 0.22) * Math.PI) * 2.4 : 0;
+      ctx.translate(0, recoil);
+
       const hw = b.width * 0.5;
       const hh = b.height * 0.5;
 
-      // Selection / hint glow
       if (b.selected || b.highlighted) {
         ctx.fillStyle = b.highlighted ? COLORS.butterGlow : COLORS.peachGlow;
         ctx.beginPath();
@@ -507,8 +627,8 @@ export class Renderer {
       ctx.fill();
       ctx.stroke();
 
-      // Top highlight strip
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+      // Top glossy highlight strip
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.42)';
       ctx.beginPath();
       ctx.roundRect(-hw + 5, -hh + 2.5, b.width - 10, 4, 2);
       ctx.fill();
@@ -531,7 +651,6 @@ export class Renderer {
       const seg = br.getWorldSegment();
       ctx.save();
 
-      // Warning pulse aura before growing branch extends
       if (br.state === BRANCH_STATE.WARNING) {
         ctx.strokeStyle = `rgba(245, 185, 156, ${0.45 + br.warningPulse * 0.45})`;
         ctx.lineWidth = br.thickness + 14;
@@ -565,9 +684,8 @@ export class Renderer {
       ctx.lineTo(seg.x2, seg.y2);
       ctx.stroke();
 
-      // Moss/leaf crown at knot tip
       if (!br.isPruned) {
-        const sway = animations ? animations.getSwayAngle(br.x * 0.05, 1.5) : 0;
+        const sway = animations ? animations.getSwayAngle(br.x * 0.05, 1.8) : 0;
         ctx.fillStyle = br.variant === 'rotating' ? COLORS.terracotta : COLORS.moss;
         ctx.strokeStyle = COLORS.charcoal;
         ctx.lineWidth = 1.8;
@@ -576,17 +694,22 @@ export class Renderer {
         ctx.fill();
         ctx.stroke();
 
-        // Prunable blossom marker
         if (br.prunable) {
+          const pulse = animations ? animations.getPulse(3.2, br.x) : 0.5;
           ctx.fillStyle = COLORS.lavender;
           ctx.beginPath();
-          ctx.arc((seg.x1 + seg.x2) * 0.5, (seg.y1 + seg.y2) * 0.5, 5.5, 0, Math.PI * 2);
+          ctx.arc(
+            (seg.x1 + seg.x2) * 0.5,
+            (seg.y1 + seg.y2) * 0.5,
+            5.2 + pulse * 1.4,
+            0,
+            Math.PI * 2
+          );
           ctx.fill();
           ctx.stroke();
         }
       }
 
-      // Base pivot knot
       ctx.fillStyle = COLORS.woodLight;
       ctx.strokeStyle = COLORS.charcoal;
       ctx.lineWidth = 1.8;
@@ -599,7 +722,9 @@ export class Renderer {
     }
   }
 
-  _drawPumps(ctx, pumps, state) {
+  _drawPumps(ctx, pumps, state, animations) {
+    const march = animations ? (animations.time * 26) % 14 : 0;
+
     for (const pump of pumps) {
       const rad = degToRad(pump.angle);
       const half = pump.length * 0.5;
@@ -609,7 +734,6 @@ export class Renderer {
       ctx.translate(pump.x, pump.y);
       ctx.rotate(rad);
 
-      // Selection / hint glow
       if (pump.selected || pump.highlighted) {
         ctx.fillStyle = pump.highlighted ? COLORS.butterGlow : COLORS.peachGlow;
         ctx.beginPath();
@@ -617,18 +741,26 @@ export class Renderer {
         ctx.fill();
       }
 
-      // Short subtle outlet aim preview dots (shows launch direction without solving bounce)
+      // Smooth animated marching outlet pearls (60 FPS aiming guide)
       if (pump.selected || pump.active) {
-        ctx.fillStyle = pump.active ? 'rgba(143, 199, 184, 0.55)' : 'rgba(201, 121, 89, 0.45)';
-        for (let d = 1; d <= 4; d++) {
+        ctx.fillStyle = pump.active ? 'rgba(103, 163, 147, 0.7)' : 'rgba(201, 121, 89, 0.55)';
+        for (let d = 0; d < 4; d++) {
+          const dist = half + 10 + ((d * 14 + march) % 56);
+          const alpha = 1 - (dist - half - 10) / 56;
+          ctx.globalAlpha = Math.max(0.15, alpha);
           ctx.beginPath();
-          ctx.arc(half + d * 14, 0, 2.6 - d * 0.35, 0, Math.PI * 2);
+          ctx.arc(dist, 0, 2.5, 0, Math.PI * 2);
           ctx.fill();
         }
+        ctx.globalAlpha = 1;
       }
 
-      // Outer terracotta/timber housing trough
-      ctx.fillStyle = COLORS.terracotta;
+      // Outer terracotta/timber housing trough with subtle 3D shading
+      const barrelGrad = ctx.createLinearGradient(0, -r, 0, r);
+      barrelGrad.addColorStop(0, '#DF8E6F');
+      barrelGrad.addColorStop(0.55, COLORS.terracotta);
+      barrelGrad.addColorStop(1, COLORS.terracottaDark);
+      ctx.fillStyle = barrelGrad;
       ctx.strokeStyle = COLORS.charcoal;
       ctx.lineWidth = 2.2;
       ctx.beginPath();
@@ -636,13 +768,13 @@ export class Renderer {
       ctx.fill();
       ctx.stroke();
 
-      // Inner hollowed screw channel
+      // Cutaway viewing slot revealing spinning Archimedes screw blades
       ctx.save();
       ctx.beginPath();
       ctx.roundRect(-half + 6, -r + 4, pump.length - 12, r * 2 - 8, 8);
       ctx.clip();
 
-      ctx.fillStyle = '#EBD9C5';
+      ctx.fillStyle = '#EFE1CE';
       ctx.fillRect(-half + 6, -r + 4, pump.length - 12, r * 2 - 8);
 
       // Central shaft
@@ -651,7 +783,7 @@ export class Renderer {
 
       // Animated helical Archimedes screw blades
       ctx.strokeStyle = COLORS.terracottaDark;
-      ctx.lineWidth = 4;
+      ctx.lineWidth = 4.2;
       const pitch = 22;
       const shift = (pump.helixPhase / (Math.PI * 2)) * pitch;
       for (let x = -half - pitch + shift; x < half + pitch; x += pitch) {
@@ -660,9 +792,13 @@ export class Renderer {
         ctx.lineTo(x + pitch * 0.55, r - 4);
         ctx.stroke();
       }
+
+      // Highlight glass sheen
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.24)';
+      ctx.fillRect(-half + 6, -r + 4, pump.length - 12, 4);
       ctx.restore();
 
-      // Intake basket (left in local coords) & Brass outlet collar (right)
+      // Intake basket & Brass outlet collar
       ctx.fillStyle = pump.active ? COLORS.sage : COLORS.stoneMid;
       ctx.strokeStyle = COLORS.charcoal;
       ctx.lineWidth = 2;
@@ -677,7 +813,9 @@ export class Renderer {
       ctx.fill();
       ctx.stroke();
 
-      // Power status dot on pivot
+      // Spinning gear indicator on pivot
+      ctx.save();
+      ctx.rotate(pump.helixPhase);
       ctx.fillStyle = pump.active && state.energy > 0 ? COLORS.moss : COLORS.ivory;
       ctx.strokeStyle = COLORS.charcoal;
       ctx.lineWidth = 1.6;
@@ -685,6 +823,13 @@ export class Renderer {
       ctx.arc(0, 0, 6.5, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-4, 0);
+      ctx.lineTo(4, 0);
+      ctx.moveTo(0, -4);
+      ctx.lineTo(0, 4);
+      ctx.stroke();
+      ctx.restore();
 
       ctx.restore();
     }
@@ -694,10 +839,10 @@ export class Renderer {
     for (const p of parcels) {
       if (p.state !== 'FREE' && p.state !== 'IN_PUMP') continue;
 
-      // Motion trail for free parcels
       if (p.state === 'FREE' && p.trail.length > 1) {
-        ctx.strokeStyle = p.reboundCount > 0 ? 'rgba(143, 199, 184, 0.45)' : 'rgba(207, 234, 225, 0.45)';
-        ctx.lineWidth = p.radius * 1.1;
+        ctx.strokeStyle =
+          p.reboundCount > 0 ? 'rgba(103, 163, 147, 0.42)' : 'rgba(143, 199, 184, 0.42)';
+        ctx.lineWidth = p.radius * 1.15;
         ctx.beginPath();
         ctx.moveTo(p.trail[0].x, p.trail[0].y);
         for (let i = 1; i < p.trail.length; i++) {
@@ -708,6 +853,15 @@ export class Renderer {
 
       ctx.save();
       ctx.translate(p.x, p.y);
+
+      // Velocity-aligned droplet stretch for fluid 60 FPS motion
+      const speed = p.state === 'FREE' ? Math.hypot(p.vx, p.vy) : 0;
+      if (speed > 40) {
+        ctx.rotate(Math.atan2(p.vy, p.vx));
+        const stretch = 1 + Math.min(0.4, speed / 1100);
+        ctx.scale(stretch, 1 / Math.sqrt(stretch));
+      }
+
       ctx.fillStyle = p.reboundCount > 0 ? COLORS.waterDeep : COLORS.waterCore;
       ctx.strokeStyle = COLORS.charcoal;
       ctx.lineWidth = 1.4;
@@ -719,13 +873,12 @@ export class Renderer {
       // Specular ivory-white droplet glint
       ctx.fillStyle = COLORS.white;
       ctx.beginPath();
-      ctx.arc(-p.radius * 0.3, -p.radius * 0.3, p.radius * 0.32, 0, Math.PI * 2);
+      ctx.arc(-p.radius * 0.28, -p.radius * 0.28, p.radius * 0.34, 0, Math.PI * 2);
       ctx.fill();
 
-      // Subtle butter ring once rebounded (visual confirmation!)
       if (p.reboundCount > 0) {
         ctx.strokeStyle = COLORS.butter;
-        ctx.lineWidth = 1.2;
+        ctx.lineWidth = 1.25;
         ctx.beginPath();
         ctx.arc(0, 0, p.radius + 2, 0, Math.PI * 2);
         ctx.stroke();
@@ -743,7 +896,6 @@ export class Renderer {
     const orbitRadius = Math.hypot(handle.x - entity.x, handle.y - entity.y);
 
     ctx.save();
-    // Dashed rotation ring
     ctx.strokeStyle = 'rgba(201, 121, 89, 0.48)';
     ctx.lineWidth = 1.8;
     ctx.setLineDash([5, 5]);
@@ -752,7 +904,6 @@ export class Renderer {
     ctx.stroke();
     ctx.setLineDash([]);
 
-    // Touch-friendly drag rotation handle
     ctx.fillStyle = COLORS.peach;
     ctx.strokeStyle = COLORS.charcoal;
     ctx.lineWidth = 2.2;
@@ -761,13 +912,11 @@ export class Renderer {
     ctx.fill();
     ctx.stroke();
 
-    // Inner grip dot
     ctx.fillStyle = COLORS.charcoal;
     ctx.beginPath();
     ctx.arc(handle.x, handle.y, 3.5, 0, Math.PI * 2);
     ctx.fill();
 
-    // Live angle badge
     ctx.fillStyle = COLORS.ivory;
     ctx.strokeStyle = COLORS.charcoal;
     ctx.lineWidth = 1.5;
@@ -777,7 +926,7 @@ export class Renderer {
     ctx.stroke();
 
     ctx.fillStyle = COLORS.charcoal;
-    ctx.font = '700 11px "Plus Jakarta Sans", system-ui, sans-serif';
+    ctx.font = '700 11px "Segoe UI", system-ui, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(`${Math.round(entity.angle)}°`, entity.x, entity.y - 26);

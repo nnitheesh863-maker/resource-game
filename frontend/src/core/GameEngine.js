@@ -142,12 +142,17 @@ export class GameEngine {
       switch (evt.type) {
         case 'bumper_hit':
           this.audio?.playBumperHit();
-          this.particles?.emitSplash(evt.x, evt.y, 5);
+          this.particles?.emitSplash(evt.x, evt.y, 6);
+          this.animations?.addRipple(evt.x, evt.y, '#F5B99C', 24);
+          break;
+        case 'pump_eject':
+          this.particles?.emitMist(evt.x, evt.y);
           break;
         case 'cistern_collect': {
           const cistern = this.state.cisterns.find((c) => c.id === evt.cisternId);
           this.audio?.playCisternCollect(cistern ? cistern.fillRatio : 0.5);
-          this.particles?.emitCollect(evt.x, evt.y, evt.justCompleted ? 14 : 6);
+          this.particles?.emitCollect(evt.x, evt.y, evt.justCompleted ? 14 : 7);
+          this.animations?.addRipple(evt.x, evt.y, evt.justCompleted ? '#F3D88A' : '#CFEAE1', evt.justCompleted ? 34 : 20);
           if (evt.justCompleted) {
             this.camera.triggerImpulse(2.5, 0.2);
           }
